@@ -1,0 +1,9 @@
+Merhaba,
+
+Formuladan üyeliğinizi tamamlamak için aşağıdaki bağlantıyı açıp e-posta adresinizi doğrulayın.
+
+{% autoescape off %}{{ activate_url }}{% endautoescape %}
+
+Bağlantı 48 saat geçerlidir. Bu işlemi siz başlatmadıysanız mesajı yok sayabilirsiniz. Doğrulama bağlantısını kimseyle paylaşmayın.
+
+Formuladan ekibi

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{% block description %}Motor sporları için parça ve ekipman ilanları, teknik forum ve takım rehberi.{% endblock %}">
+{% if indexable %}<link rel="canonical" href="{{ canonical }}">{% else %}<meta name="robots" content="noindex,follow">{% endif %}
+<title>{% block title %}İlanlar{% endblock %} · formuladan</title>
+<link rel="stylesheet" href="/static/site.css"><link rel="stylesheet" href="/static/extra.css">
+<link rel="icon" href="/static/panel-mark.svg">
+{% block head %}{% endblock %}<script>
+const root=document.documentElement;
+function theme(t){root.dataset.theme=t;localStorage.setItem('tema',t)}
+theme(new URLSearchParams(location.search).get('tema')||localStorage.getItem('tema')||'acik')
+</script></head>
+<body class="{% block bodyclass %}{% endblock %}"><header><div class="wrap bar">
+<a class="logo" href="/" aria-label="formuladan"><svg width="43" height="32" viewBox="0 0 43 32" fill="#e10600"><path d="M1 29 11 6Q13 2 19 2H43L40 9H19L10 29ZM14 29 21 13H36L33 20H26L22 29Z"/></svg>formuladan</a>
+<nav aria-label="Ana menü">
+<a href="{% url 'home' %}" {% if request.path == '/' %}class="active" aria-current="page"{% endif %}>Ana Sayfa</a>
+<a href="{% url 'index' %}" {% if '/ilanlar/' in request.path or '/ilan/' in request.path %}class="active"{% endif %}>İlanlar</a>
+<a href="{% url 'forum' %}" {% if '/forum/' in request.path %}class="active"{% endif %}>Forum</a>
+<a href="{% url 'page' 'hakkimizda' %}" {% if request.path == '/bilgi/hakkimizda/' %}class="active"{% endif %}>Hakkımızda</a>
+</nav>
+<div class="actions"><button class="theme" aria-label="Temayı değiştir" onclick="theme(root.dataset.theme=='koyu'?'acik':'koyu')"><i class="moon"></i></button>
+{% if user.is_authenticated %}<a href="/hesabim/"><i class="user"></i> Hesabım</a>{% else %}<a class="signup" href="{% url 'account_signup' %}">Üye Ol</a><a href="{% url 'account_login' %}"><i class="user"></i> Giriş Yap</a>{% endif %}
+<a class="btn" href="/ilan/ver/"><i class="plus"></i>İlan Ver</a></div>
+</div></header>
+<main class="{% block mainclass %}wrap{% endblock %}">{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}
+{% if local_test_login and '/uyelik/' in request.path %}<div class="notice">Yerel test modu · Kayıt ve giriş için e-posta doğrulaması kapalı.</div>{% endif %}
+{% block wrapper %}{% block content %}{% endblock %}{% endblock %}</main>
+<footer class="wrap">formuladan &nbsp; / &nbsp; Motor sporları <div class="footlinks"><a href="/rehber/">FS Rehberi</a><a href="/bilgi/hakkimizda/">Hakkımızda</a><a href="/bilgi/iletisim/">İletişim</a><a href="/bilgi/kosullar/">Koşullar</a><a href="/bilgi/kvkk/">KVKK</a><a href="/bilgi/gizlilik/">Gizlilik</a><a href="/bilgi/ilan/">İlan kuralları</a><a href="/bilgi/forum/">Forum kuralları</a></div>{% if preview %}<span>Yerel önizleme · Örnek içerik</span>{% endif %}</footer>
+</body></html>
+

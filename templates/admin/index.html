@@ -1,0 +1,37 @@
+{% extends "admin/base_site.html" %}
+{% load panel %}
+{% block bodyclass %}overview{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+{% overview as dash %}
+<div class="heading"><h1>Genel bakış</h1><span><i class="pi calendar-days"></i>{{ dash.today|date:"j F Y, l" }}</span></div>
+<div class="metrics">{% for url,label,icon,color,value in dash.cards %}
+<a class="box metric {{ color }}" href="{{ url }}"><span class="symbol"><i class="pi {{ icon }}"></i></span><span>{{ label }}<b>{{ value }}</b></span><i class="pi arrow-up-right"></i></a>
+{% endfor %}</div>
+<div class="overview-grid">
+{% if dash.listings_url %}
+<section class="box recent">
+  <div class="box-head"><h2>Son ilanlar</h2><a href="{{ dash.listings_url }}">Tüm ilanlar <i class="pi arrow-right"></i></a></div>
+  <div class="listing-line labels"><span>İlan</span><span>Fiyat</span><span>Durum</span></div>
+  {% for item in dash.listings %}
+  <a class="listing-line" href="{% url 'admin:ilanlar_ilan_change' item.pk %}">
+    <span class="product"><span class="cover">{% with src=item.images.0 %}{% if src %}<img src="{{ src }}" alt="">{% else %}<i class="pi package"></i>{% endif %}{% endwith %}</span><span><b>{{ item.baslik }}</b><small>{{ item.sahip.profil.ad|default:item.sahip.username }} · {{ item.tarih|date:"d M" }}</small></span></span>
+    <span class="amount">{% include "price.html" %}</span>
+    <span class="state" data-status="{{ item.yayin }}">{{ item.yayin }}</span>
+  </a>{% empty %}<p class="no-rows">Henüz ilan yok.</p>{% endfor %}
+</section>
+{% endif %}
+<div class="stack">
+{% if dash.queue %}
+<section class="box queue"><div class="box-head"><h2>İnceleme kuyruğu</h2><span class="total">{{ dash.pending }}</span></div>
+{% for link,label,icon,number in dash.queue %}<a href="{{ link }}"><i class="pi {{ icon }}"></i>{{ label }}<b {% if number %}class="pending"{% endif %}>{{ number }}</b><i class="pi chevron-right"></i></a>{% endfor %}
+</section>
+{% endif %}
+{% if dash.topics_url %}
+<section class="box threads"><div class="box-head"><h2>Son konular</h2><a href="{{ dash.topics_url }}">Tümü <i class="pi arrow-right"></i></a></div>
+{% for topic in dash.topics %}<a href="{% url 'admin:forum_konu_change' topic.pk %}"><small>{{ topic.kategori }} · {{ topic.tarih|date:"d M" }}{% if topic.gizli %} · Gizli{% endif %}</small><b>{{ topic.baslik }}</b></a>{% empty %}<p class="no-rows">Henüz konu yok.</p>{% endfor %}</section>
+{% endif %}
+</div></div>
+{% if not available_apps %}<p>Henüz yönetim yetkisi tanımlanmamış.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}{{ title }} · FS Rehberi{% endblock %}
+{% block description %}{{ title }} · Formula Student Türkiye 2027, 13–19 Eylül, Körfez Yarış Pisti, Kocaeli.{% endblock %}{% block content %}
+<section class="hero season"><div class="eyebrow"><b></b>FS REHBERİ / 2027</div>
+<h1>FST ’27<span>.</span></h1><div>13–19 Eylül 2027<br>TOSFED Körfez Yarış Pisti, Kocaeli</div></section>
+<div class="guide-nav">{% for slug,name in chapters.items %}<a class="chip {% if chapter == slug %}current{% endif %}" href="{% if slug == 'takvim' %}/rehber/{% else %}/rehber/{{ slug }}/{% endif %}">{{ name }}</a>{% endfor %}<a class="chip" href="/rehber/takimlar/">Takım arşivi</a></div>
+<div class="guide-body"><article class="panel"><h2>{{ title }}</h2>
+{% if chapter == 'takvim' %}
+<p>Saatler İstanbul yerel saatidir (UTC+3). Belgeleri tabloda belirtilen saatten önce teslim edin. Sınıfınıza uygulanan belgeleri kitapçığın TR 5 bölümünden kontrol edin.</p>
+<div class="deadlines">{% for day,hour,label,platform in dates %}<div><b>{{ day }}</b><span>{{ hour }}</span><div>{{ label }}<small>{{ platform }}</small></div></div>{% endfor %}</div>
+<p>Akümülatörün sahaya teslim zamanı henüz açıklanmadı.</p>
+{% elif chapter == 'nedir' %}
+<p>Formula Student, üniversite takımlarının tek koltuklu bir yarış aracı tasarlayıp ürettiği ve kararlarını jüriye savunduğu bir mühendislik yarışmasıdır. Pist performansına ek olarak üretim maliyeti, tasarım süreci ve iş planı değerlendirilir.</p>
+<h3>Hangi sınıfa katılacağız?</h3><p>FST 2027’de elektrikli araçlar EV, içten yanmalı ve hibrit araçlar CV/HY grubunda ayrı sıralanır. Otonom etap ve Class 2 yoktur. Kayıtlı bir takım aracı olmadan yalnızca statik etaplara katılabilir.</p>
+<h3>İlk kayıt</h3><p>Takım adına hem FST hem Formula Student Germany (FSG) hesabı hazırlayın. Sınav sorularını birlikte çözebilirsiniz. Yanıtları tek kişi girer. Kontenjan tekliflerinde sınav sıralaması kullanılır.</p>
+{% elif chapter == 'etaplar' %}
+<p>İki sınıfta da üst sınır 1.000 puan. Statik değerlendirmeler 325, dinamik etaplar 675 puan değerinde.</p>
+{% for name,score in scores %}{% if forloop.first %}<h3>Statik</h3>{% elif forloop.counter == 4 %}<h3>Dinamik</h3>{% endif %}<div class="score"><div>{{ name }}<b>{{ score }}</b></div><meter min="0" max="325" value="{{ score }}">{{ score }}</meter></div>{% endfor %}
+<p>Örneğin dayanıklılık etabının azami puanı üç statik etabın toplamına eşit. Jüri hazırlığında tasarım kararlarını test sonuçlarına, maliyetleri ise parça listesine bağlayın.</p>
+{% elif chapter == 'muayene' %}
+<p>İki sınıf da pit alanında ön kontrol ve sürücünün araçtan çıkış testi ile başlar. Aşağıdaki sıra TR 8.1’in özetidir.</p>
+<h3>EV</h3><ol><li>Akümülatör, mekanik ve alçak gerilim kontrolleri ön kontrolden sonra farklı sırayla yapılabilir.</li><li>Yüksek gerilim kontrolünden önce akümülatör kontrolü geçilmiş olmalı.</li><li>Eğim testi ve tartım.</li><li>Elektrik kontrolü geçildikten sonra yağmur testi.</li><li>Fren testi.</li></ol>
+<h3>CV/HY</h3><ol><li>Mekanik kontrol.</li><li>Eğim testi ve tartım.</li><li>Gürültü ve BSPD kontrolü.</li><li>Fren testi.</li></ol>
+<p>Ön kontrol, akümülatör, mekanik ve elektrik istasyonları için FST Passport sırasını takip edin. Diğer istasyonlarda fiziksel sıra uygulanır. Araç hazırlığı için TR 8 ve Ek C’yi birlikte okuyun.</p>
+{% else %}
+<h3>Hangi sürüm geçerli?</h3><p>FST kitapçığı v1.0, FS Rules 2027 v1.1’i temel alıyor. FSG yeni bir sürüm yayımladığında o sürüm geçerli olur. Etkinliğe özel çelişkilerde FST’nin en güncel kitapçığı önceliklidir.</p>
+<h3>Parça seçerken</h3><p>Elektrikli araç takımları akümülatör muhafazası ve izleme sistemi için güncel EV 5.5 ve EV 5.8 maddelerini kontrol etmeli. Eski sezonda kullanılmış bir parçanın bu sezon da kabul edileceğini varsaymayın.</p>
+<h3>Takım içinde takip</h3><p>Her parça için kural numarasını, belge sürümünü, ilgili çizimi ve kontrolden sorumlu kişiyi kaydedin. Değişen bir madde varsa üretimden önce tasarım ve satın alma ekiplerine iletin.</p>
+{% endif %}
+</article><div><article class="panel"><div class="eyebrow"><b></b>KAYIT SINAVI</div><h3>29 Ocak 2027</h3><strong>19.00 TSİ</strong><p>Kayıt işlemleri organizatörün sitesinde yürütülür.</p><a class="btn" href="https://www.fsturkiye.com/27">FST ’27 sayfası ↗</a></article>
+<article class="panel"><h3>Resmî kaynaklar</h3><a class="red" href="{{ pdf }}">Etkinlik kitapçığı v1.0 ↗</a><p>28 Aralık 2026 · TR 1, 2, 4, 8 ve Ek A</p><p>Bu bağımsız özet güncellemeleri otomatik olarak izlemez. Güncel tarihler için <a class="red" href="https://www.fsturkiye.com/27">FST duyurularını</a> kontrol edin.</p><a href="/forum/" class="red">Forumda tartış →</a></article></div></div>{% endblock %}

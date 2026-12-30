@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Takım arşivi · FS Rehberi{% endblock %}
+{% block description %}Geçmiş Formula Student takım adlarını ve üniversitelerini arayın. Arşivde eski ve güncellenen adlar birlikte gösterilir.{% endblock %}{% block content %}<p><a class="red" href="/rehber/">← FS Rehberi</a></p>
+<section class="hero season"><div class="eyebrow"><b></b>FORMULA STUDENT</div><h1>Takım arşivi<span>.</span></h1>
+<form class="search"><i class="searchIcon"></i><input type="search" aria-label="Takım veya üniversite ara" name="q" value="{{ request.GET.q }}" placeholder="Takım, eski adı veya üniversite"><button class="btn">Ara</button></form></section>
+<p>Geçmiş sezon kayıtları · {{ teams|length }} sonuç {% if request.GET.q %}<a class="red" href="?">Aramayı temizle ×</a>{% endif %}</p>
+<p>Bu arşiv 2027 katılımını veya hesap doğrulamasını göstermez. Yeni adı bildirilmeyen takımlar sezon adıyla listelenir.</p>
+<div class="team-list">{% for team in teams %}<article class="panel"><div class="meta">{{ team.sezon }} {% if team.guncel %} · Adı güncellendi{% endif %}</div><h3>{{ team }}</h3>{{ team.universite }}{% if team.guncel %}<p class="meta">Önceki adı · {{ team.eski }}</p>{% endif %}</article>{% empty %}<p>Eşleşen takım yok.</p>{% endfor %}</div>{% endblock %}

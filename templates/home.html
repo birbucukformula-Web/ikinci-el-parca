@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Motor Sporları Parça Pazarı{% endblock %}
+{% block description %}Yarış takımlarından, atölyelerden ve bireysel satıcılardan parça ve ekipman bul. Ücretsiz ilan ver, teknik sorularını forumda paylaş.{% endblock %}
+{% block head %}
+<link rel="preload" as="image" href="/static/pist-formuladan.webp">
+<link rel="stylesheet" href="/static/home.css?v=2">
+<script src="/static/home.js" defer></script>
+{% endblock %}
+{% block bodyclass %}landing{% endblock %}
+{% block mainclass %}home{% endblock %}
+{% block content %}
+<section class="track">
+  <div class="track-art"></div>
+  <div class="wrap">
+    <div class="pitch">
+      <div class="eyebrow"><b></b>MOTOR SPORLARI PARÇA PAZARI</div>
+      <h1>Pistteki performans,<br><em>doğru parçayla</em> başlar.</h1>
+      <form class="search" role="search" method="get" action="{% url 'index' %}">
+        <i class="searchIcon"></i><input type="search" name="q" placeholder="Parça, marka veya model ara..." aria-label="Parça, marka veya model ara">
+        <button class="btn" type="submit">Ara</button>
+      </form>
+      <div class="pitch-links">
+        <a href="{% url 'index' %}">İlanları keşfet <i class="arrow"></i></a>
+        <a href="{% url 'create' %}"><i class="plus"></i> Ücretsiz ilan ver</a>
+      </div>
+    </div>
+  </div>
+</section>
+<div class="wrap">
+<section class="zone categories">
+  <div class="zone-title"><h2>Popüler kategoriler</h2>
+    <div class="switchers">
+      <button type="button" data-step="-1" aria-controls="category-list" aria-label="Önceki kategoriler" disabled><i class="chevron-down"></i></button>
+      <button type="button" data-step="1" aria-controls="category-list" aria-label="Sonraki kategoriler"><i class="chevron-down"></i></button>
+    </div>
+  </div>
+  <div id="category-list">
+    {% for category,label,picture in categories %}
+    <a href="{% url 'index' %}?kategori={{ category|urlencode }}" aria-label="{{ category }}">
+      <img src="/static/{{ picture }}.webp" alt="" {% if picture == "pist" %}class="pilot"{% endif %}>
+      <span>{{ label }}</span><i class="diagonal"></i>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+<section class="zone highlights">
+  <div class="zone-title"><h2>Son eklenen ilanlar</h2><a href="{% url 'index' %}">Tüm ilanlar <i class="arrow"></i></a></div>
+  <div class="grid">
+    {% for item in latest %}{% include "card.html" %}{% empty %}
+    <div class="panel empty">Henüz yayında ilan yok. <a href="{% url 'create' %}" class="red">İlk ilanı ver →</a></div>
+    {% endfor %}
+  </div>
+</section>
+</div>
+<section class="numbers" aria-label="Topluluk istatistikleri">
+  <div class="wrap">{% for count,label in stats %}<div><b>{{ count }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+</section>
+<div class="wrap">
+<section class="zone discussions">
+  <div class="zone-title"><h2>Forumda neler konuşuluyor?</h2><a href="{% url 'forum' %}">Foruma git <i class="arrow"></i></a></div>
+  <div class="panel">
+  {% for topic in topics %}
+    <a class="discussion" href="{% url 'thread' topic.pk %}">
+      <i class="messages-square"></i>
+      <div><small>{{ topic.kategori }} · {{ topic.tarih|date:"j M Y" }}</small><h3>{{ topic.baslik }}</h3></div>
+      <div class="replies">{% if topic.cozum and not topic.cozum.gizli and topic.cozum.yazar.is_active %}<span>✓ Çözüldü</span>{% endif %}{{ topic.answers }} yanıt</div>
+      <i class="diagonal"></i>
+    </a>
+  {% empty %}<div class="empty">Henüz konu açılmadı. <a class="red" href="{% url 'new' %}">İlk konuyu aç →</a></div>{% endfor %}
+  </div>
+</section>
+<section class="zone steps">
+  <div class="zone-title"><h2>Formuladan nasıl çalışır?</h2></div>
+  <ol>
+    <li><h3><a href="{% if user.is_authenticated %}{% url 'profile' %}{% else %}{% url 'account_signup' %}{% endif %}">Hesap oluştur <i class="arrow"></i></a></h3><p>Takım, atölye veya bireysel satıcı olarak ücretsiz katıl.</p></li>
+    <li><h3><a href="{% url 'create' %}">İlanını yayınla <i class="arrow"></i></a></h3><p>Parçanın fotoğraflarını ve teknik bilgilerini ekle. İlk ilanın onaydan sonra yayınlanır.</p></li>
+    <li><h3>Alıcıyla iletişime geç</h3><p>Telefon paylaşımını profilinden yönet. Fiyatı ve teslimatı alıcıyla doğrudan kararlaştır.</p></li>
+  </ol>
+</section>
+</div>
+{% endblock %}

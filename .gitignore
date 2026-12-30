@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3*
+media/
+.env*
+node_modules/
+preview*.png
+Formuladan-Onizleme/
+Formuladan-Onizleme.zip
+*.log
+staticfiles/
+backups/
+*.dump
+*.env
+*.tar.gz

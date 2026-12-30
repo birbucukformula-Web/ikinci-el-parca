@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}{{ title }}{% endblock %}
+{% block content %}<article class="panel narrow"><h2>{{ title }}</h2>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}{% if badge %}<a href="/rehber/takimlar/" target="_blank" class="red">Geçen sezonun takım adlarını kontrol et ↗</a><p>Güncel adınız arşivde olmasa da başvurabilirsiniz. Yöneticiler hesap e-postanızı ve kurum sayfasını karşılaştırır. Takım için kurumsal e-posta kullanın. Vergi numarası yalnızca işletmelerden istenir. Onaydan sonra görünen adınız başvurudaki ad olur.</p>{% endif %}{{ form.as_p }}
+{% if photos %}{{ categories|json_script:"subs" }}<script src="/static/category.js" defer></script><p>İlk fotoğrafta ürünün yanında “formuladan.com” ve günün tarihi yazılı bir kâğıt gösterin. Fotoğraflar herkese açık olacağından kişisel bilgi eklemeyin.</p><p><label>Fotoğraflar (en fazla 5, yeni seçim mevcut fotoğrafların yerini alır)<input type="file" name="photos" multiple accept="image/*"></label></p><p>İlk ilanınız ve düzenlemeleriniz onaydan sonra yayınlanır. Telefon paylaşımını Hesabım bölümünden yönetebilirsiniz.</p>{% endif %}
+<button class="btn">{% if title == 'İçeriği bildir' %}Gönder{% else %}Kaydet{% endif %}</button></form>
+</article>{% endblock %}

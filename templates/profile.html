@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{% if public %}{{ person.ad }}{% else %}Hesabım{% endif %}{% endblock %}
+{% block content %}<div class="account-grid">
+<div><article class="panel">
+<div class="meta"><i class="circle-user-round"></i> {{ person.user.date_joined|date:"F Y" }} tarihinden beri üye</div>
+<h2>{{ person.ad }}</h2><p>{{ person.rozet|default:"Üye" }} {% if person.sehir %} · {{ person.sehir }}{% endif %}</p>
+<p>{{ person.bio }}</p>
+{% if not public %}
+{% if user.is_staff %}<a class="btn" href="{% url 'admin:index' %}"><i class="sliders-horizontal"></i> Yönetim paneli</a><br>{% endif %}
+<a class="red" href="{% url 'seller' person.user_id %}">Herkese açık profilim →</a><hr>
+<h3>Doğrulama</h3>
+{% if submission %}<p>{{ submission.tur }} · {{ submission.durum }}<br>{{ submission.notlar }}</p>{% endif %}
+{% if submission.durum != "Beklemede" %}<a class="outline" href="{% url 'badge' %}">Rozet başvurusu</a>{% endif %}
+<hr><a href="{% url 'account_change_password' %}">Parola değiştir</a>
+<form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="red">Çıkış yap</button></form>
+{% endif %}</article></div>
+<section>
+<article class="panel"><div class="toolbar"><h2>{% if public %}Yayındaki ilanlar{% else %}İlanlarım{% endif %}</h2>{% if not public %}<a class="btn" href="/ilan/ver/">İlan Ver</a>{% endif %}</div>
+{% for item in mine %}<a class="listing" href="{% url 'detail' item.pk %}">{% if item.images %}<img src="{{ item.images.0 }}" alt="">{% else %}<i class="cog"></i>{% endif %}<time>{{ item.tarih|date:"d.m.Y" }}</time><div><small>{{ item.yayin }}</small><br><b>{{ item.baslik }}</b>{% if not public and item.gerekce %}<p>{{ item.gerekce }}</p>{% endif %}</div><strong>{% include 'price.html' %}</strong></a>{% empty %}<p>Henüz ilan yok.</p>{% endfor %}</article>
+{% if not public %}<article class="panel"><h2>Profil ayarları</h2><p>Adınız, şehir ve hakkımda alanları herkese açıktır. Bu alanlarda iletişim bilgisi paylaşmayın.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<a href="/bilgi/telefon/" class="red" target="_blank">Telefon paylaşımı hakkında</a><br><button class="btn">Değişiklikleri kaydet</button></form></article>{% endif %}
+</section></div>{% endblock %}

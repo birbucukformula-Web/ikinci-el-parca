@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% block title %}{% if p.son %}Son İlanlar{% elif p.kategori %}{{ p.kategori }}{% else %}Yarış Parçaları ve Ekipmanları{% endif %}{% endblock %}
+{% block content %}
+<form id="market" method="get">
+{% if p.son %}<input type="hidden" name="son" value="1">{% endif %}<section class="hero">
+<div class="eyebrow"><b></b>MOTOR SPORLARI</div>
+<h1>{% if p.son %}Son İlanlar{% else %}Parça Pazarı{% endif %}<span>.</span></h1>
+<div class="search"><i class="searchIcon"></i><input type="search" aria-label="İlan ara" placeholder="Parça, marka veya model ara..." name="q" value="{{ p.q }}"><button class="btn">Ara</button></div>
+</section>
+<div class="quick">{% for name,icon,n in categories %}<a class="chip {% if p.kategori == name %}current{% endif %}" href="{% querystring kategori=name alt=None grup=None page=None %}"><i class="{{ icon }}"></i>{{ name }}</a>{% endfor %}</div><div class="layout">
+<aside id="filters"><button class="outline mobile" type="button" onclick="this.parentNode.classList.remove('open')">Filtreleri kapat ×</button>
+<div class="panel">
+<h3>Kategoriler</h3>
+<a class="cat {% if not p.kategori and not p.grup %}chosen{% endif %}" href="{% querystring alt=None grup=None kategori=None page=None %}"><i class="layout-grid"></i>Tüm İlanlar<small>{{ total }}</small></a>
+{% for name,icon,n in categories %}<a class="cat {% if p.kategori == name %}chosen{% endif %}" href="{% querystring alt=None grup=None kategori=name page=None %}"><i class="{{ icon }}"></i>{{ name }}<small>{{ n }}</small></a>
+{% if p.kategori == name %}<div class="subcats">{% for sub in subcategories %}<a {% if p.alt == sub %}class="red"{% endif %} href="{% querystring alt=sub page=None %}">{{ sub }}</a>{% endfor %}<a href="{% querystring alt='Diğer' page=None %}">Diğer</a></div>{% endif %}{% endfor %}
+</div>
+<div class="panel filter">
+<h3><i class="sliders-horizontal"></i>Filtreler <a class="red" href="{% url 'index' %}">Temizle</a></h3>
+{% if p.kategori %}<input type="hidden" name="kategori" value="{{ p.kategori }}">{% endif %}
+{% if p.alt %}<input type="hidden" name="alt" value="{{ p.alt }}">{% endif %}<label>Şehir<select name="sehir" onchange="this.form.requestSubmit()"><option value="">Tüm şehirler</option>{% for city in cities %}<option {% if p.sehir == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</select></label>
+<label>Fiyat (₺)</label><div class="row"><input type="number" min="0" name="min" aria-label="Minimum fiyat" placeholder="Min" value="{{ p.min }}"> – <input type="number" name="max" min="0" aria-label="Maksimum fiyat" placeholder="Max" value="{{ p.max }}"></div>
+<label>Durum</label>{% for c in conditions %}<label class="check"><input type="checkbox" name="durum" value="{{ c }}" {% if c in selected %}checked{% endif %} onchange="this.form.requestSubmit()">{{ c }}</label>{% endfor %}
+<label>Satıcı<select name="rozet" onchange="this.form.requestSubmit()"><option value="">Tüm satıcılar</option>{% for b in badges %}<option {% if b == p.rozet %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></label>
+<button class="btn">Filtrele</button></div></aside>
+<section class="results">
+<div class="toolbar"><h2>{% if p.son %}Son İlanlar{% else %}{{ p.kategori|default:"Tüm İlanlar" }}{% endif %}</h2><span class="count">{{ page.paginator.count }} ilan</span>
+<button type="button" class="outline mobile" aria-controls="filters" onclick="document.querySelector('aside').classList.add('open');document.querySelector('aside button').focus()"><i class="sliders-horizontal"></i> Filtrele</button>
+<a class="view-mode" href="{% if p.son %}{% querystring son=None grup=None page=None %}{% else %}{% querystring son=1 page=None %}{% endif %}" aria-label="{% if p.son %}Kart görünümü{% else %}Liste görünümü{% endif %}"><i class="{% if p.son %}layout-grid{% else %}list{% endif %}"></i></a>
+<label class="sort"><i class="arrow-up-down"></i><select name="sira" aria-label="Sırala" onchange="this.form.requestSubmit()"><option value="">En yeni ilanlar</option><option value="artan" {% if p.sira == 'artan' %}selected{% endif %}>Fiyat artan</option><option value="azalan" {% if p.sira == 'azalan' %}selected{% endif %}>Fiyat azalan</option></select></label>
+</div>
+{% if p.alt %}<a class="chip" href="{% querystring alt=None page=None %}">{{ p.alt }} ×</a>{% endif %}{% if p.q or p.sehir or p.rozet or selected or p.min or p.max %}<p>{{ p.q }} {{ p.sehir }} {{ selected|join:", " }} {{ p.rozet }} <a class="red" href="{% url 'index' %}">Filtreleri temizle ×</a></p>{% endif %}
+{% if p.son %}
+<div class="tabs"><a class="{% if not p.grup %}current{% endif %}" href="{% querystring alt=None grup=None kategori=None page=None %}">Tümü</a>{% for group in groups %}<a class="{% if p.grup == group %}current{% endif %}" href="{% querystring alt=None grup=group kategori=None page=None %}">{{ group }}</a>{% endfor %}</div>
+{% if p.grup %}<input type="hidden" name="grup" value="{{ p.grup }}">{% endif %}
+<section class="panel latest">{% for item in page %}<a class="listing" href="{% url 'detail' item.pk %}">
+{% with cover=item.images.0 %}{% if cover %}<img src="{{ cover }}" alt="">{% else %}<i class="cog"></i>{% endif %}{% endwith %}
+<time>{{ item.tarih|date:"d.m.Y" }}</time><div><small>{{ item.alt|default:item.kategori }} · {{ item.sehir }}</small><br><b>{{ item.baslik }}</b></div>
+<strong>{% include "price.html" %}</strong></a>{% empty %}<p class="empty">Bu grupta henüz ilan yok.</p>{% endfor %}</section>
+{% else %}
+<div class="grid">
+{% for item in page %}
+{% include "card.html" %}
+{% empty %}<div class="panel empty">Bu filtrelere uygun ilan bulunamadı. <a class="red" href="{% url 'index' %}">Tüm ilanları gör</a></div>{% endfor %}
+</div>
+{% endif %}{% if page.has_previous %}<a class="outline" href="{% querystring page=page.previous_page_number %}">Önceki</a>{% endif %}
+{% if page.has_next %}<a class="outline" href="{% querystring page=page.next_page_number %}">Sonraki</a>{% endif %}
+</section></div></form>
+{% endblock %}

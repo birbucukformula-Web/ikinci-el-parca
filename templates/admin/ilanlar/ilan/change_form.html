@@ -1,0 +1,9 @@
+{% extends "admin/change_form.html" %}
+{% block after_field_sets %}
+{% if has_change_permission and original.yayin == "Beklemede" %}
+<div class="review-bar"><b>İlan kararı</b>
+<button type="submit" class="button" name="_reject">Reddet</button>
+<button type="submit" class="button default" name="_approve">Onayla ve yayınla</button>
+</div>
+{% endif %}
+{% endblock %}

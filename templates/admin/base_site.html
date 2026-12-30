@@ -1,0 +1,40 @@
+{% extends "admin/base.html" %}
+{% load static panel %}
+{% block dark-mode-vars %}
+<script src="{% static 'panel-theme.js' %}"></script>
+{% endblock %}
+{% block title %}{{ title }} · Formuladan Yönetim{% endblock %}
+{% block responsive %}{{ block.super }}
+<link rel="icon" href="{% static 'panel-mark.svg' %}">
+<link rel="stylesheet" href="{% static 'panel.css' %}">
+<script defer src="{% static 'panel.js' %}"></script>
+{% endblock %}
+{% block header %}
+{% if has_permission %}
+{% panel_menu available_apps as menu %}
+<aside id="rail" aria-label="Yönetim menüsü">
+  <div class="rail-head">{% include 'admin/mark.html' %}<button type="button" class="rail-toggle" aria-label="Menüyü kapat"><i class="pi x"></i></button></div>
+  <nav>
+    <a href="{% url 'admin:index' %}" {% if request.resolver_match.url_name == 'index' %}aria-current="page"{% endif %}><i class="pi layout-grid"></i>Genel bakış</a>
+    {% for heading,items in menu %}
+    <div class="group-name">{{ heading }}</div>
+    {% for link,name,icon in items %}<a href="{{ link }}" {% if link in request.path %}aria-current="page"{% endif %}><i class="pi {{ icon }}"></i>{{ name }}</a>{% endfor %}
+    {% endfor %}
+  </nav>
+  <form class="signout" method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit"><i class="pi log-out"></i>Çıkış yap</button></form>
+</aside>
+<div id="shade"></div>
+<header id="header" class="panel-top">
+  <button type="button" class="rail-toggle" aria-label="Menüyü aç" aria-controls="rail" aria-expanded="false"><i class="pi menu"></i></button>
+  <a class="top-title" href="{% url 'admin:index' %}">Yönetim paneli</a>
+  <a class="to-site" href="{{ site_url|default:'/' }}">Siteyi gör<i class="pi external-link"></i></a>
+  <button class="theme-toggle" type="button" aria-label="Temayı değiştir" title="Temayı değiştir"><i class="pi"></i></button>
+  <details id="profile-menu"><summary><span class="avatar">{{ user.get_username|first|upper }}</span><span class="profile-name">{% firstof user.first_name user.get_username %}</span><i class="pi chevron-down"></i></summary>
+  <div><a href="{% url 'profile' %}">Hesabım</a>{% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">Parola değiştir</a>{% endif %}
+  <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button>Çıkış yap</button></form></div></details>
+</header>
+{% else %}
+<header id="header">{% include 'admin/mark.html' %}</header>
+{% endif %}
+{% endblock %}
+{% block content_title %}{% if cl %}<h1>{{ cl.opts.verbose_name_plural|capfirst }}</h1>{% else %}{{ block.super }}{% endif %}{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}{{ item.baslik }}{% endblock %}
+{% block description %}{{ item.baslik }} · {{ item.sehir }} · {{ item.durum }} · {{ item.kategori }}{% endblock %}{% block content %}
+<p><a href="{% url 'index' %}">İlanlar</a> / <a href="{% url 'index' %}?kategori={{ item.kategori|urlencode }}">{{ item.kategori }}</a> / {{ item.alt }}</p>
+<div class="detail">
+<div><div class="photo panel">{% if images %}<img id="large" src="{{ images.0 }}" alt="{{ item.baslik }}">{% else %}<i class="cog"></i>{% endif %}</div>
+{% if images|length > 1 %}{% for src in images %}<button onclick="document.querySelector('#large').src=this.firstChild.src"><img width="75" src="{{ src }}" alt="Fotoğraf {{ forloop.counter }}"></button>{% endfor %}{% endif %}
+</div>
+<article class="panel"><div class="meta">{{ item.durum }} · {{ item.yayin }} · {{ item.tarih|date:"j M Y" }}</div>
+<h1>{{ item.baslik }}</h1><strong>{% include "price.html" %}</strong>
+<p class="row"><i class="map-pin"></i>{{ item.sehir }}</p>
+<hr><h3>{% if seller %}<a href="{% url 'seller' item.sahip_id %}">{{ seller.ad }} →</a>{% else %}Üye{% endif %}</h3>{{ seller.rozet }}<p></p>
+{% if item.sahip == user %}{% if item.gerekce %}<p>{{ item.gerekce }}</p>{% endif %}{% if item.yayin == 'Beklemede' or item.yayin == 'Yayında' %}<a href="{% url 'edit' item.pk %}" class="outline">Düzenle</a>{% endif %}
+{% if item.yayin == 'Yayında' %}<form method="post" action="{% url 'sold' item.pk %}">{% csrf_token %}<button class="btn">Satıldı işaretle</button></form>{% endif %}
+{% elif item.yayin == "Yayında" %}
+{% if not user.is_authenticated %}<a class="btn" href="{% url 'account_login' %}?next={{ request.path }}">İletişim için giriş yap</a>
+{% elif seller.paylas and seller.telefon %}<details><summary>Telefonu göster</summary><a href="tel:+90{{ seller.telefon }}">+90 {{ seller.telefon }}</a></details><a class="btn" href="https://wa.me/90{{ seller.telefon }}">WhatsApp</a>
+{% else %}Satıcı telefonunu paylaşmamış.{% endif %}{% endif %}
+{% if item.sahip != user %}<p><a class="red" href="{% url 'report' 'ilan' item.pk %}">İlanı bildir</a></p>{% endif %}</article></div>
+<div class="notice">Güvenli alışveriş için kapora göndermeyin. Ürünü yerinde inceleyin.</div>
+<article class="panel"><h2>İlan detayları</h2>{{ item.aciklama|linebreaks }}<table><tr><th>Marka / Model</th><td>{{ item.marka|default:"—" }}</td></tr><tr><th>Teknik bilgiler</th><td>{{ item.teknik|default:"—" }}</td></tr>{% if item.hasar %}<tr><th>Darbe ve kaza geçmişi</th><td>{{ item.hasar }}</td></tr>{% endif %}</table>{% if item.hasar %}<p>Geçmiş bilgisi satıcının beyanıdır. Formuladan ekipmanın güvenliğini veya kurallara uygunluğunu doğrulamaz.</p>{% endif %}</article>
+{% endblock %}

@@ -1,0 +1,1 @@
+<div>{% for tag in topic.etiketler.all %}<a class="chip" href="/forum/?etiket={{ tag.ad|urlencode }}">#{{ tag.ad }}</a>{% endfor %}</div>
